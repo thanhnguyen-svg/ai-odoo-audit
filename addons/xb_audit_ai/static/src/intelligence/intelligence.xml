@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xb_audit_ai.Intelligence">
+        <div class="o_xb_audit_intelligence p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h2 class="mb-0">Audit Intelligence</h2>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-secondary" t-on-click="openDashboard">Full dashboard</button>
+                    <button class="btn btn-primary" t-on-click="openChat">Audit AI Chat</button>
+                </div>
+            </div>
+            <p class="text-muted">Tóm tắt nhanh — mở <strong>Audit Trail → Dashboard</strong> để xem biểu đồ đầy đủ.</p>
+            <t t-if="state.loading"><p>Loading…</p></t>
+            <t t-else="">
+                <div class="row g-3">
+                    <div class="col-md-3"><div class="card p-3"><strong>Hôm nay</strong><div class="fs-3" t-esc="kpis.today"/></div></div>
+                    <div class="col-md-3"><div class="card p-3"><strong>30 ngày</strong><div class="fs-3" t-esc="kpis.period"/></div></div>
+                    <div class="col-md-3"><div class="card p-3"><strong>Active rules</strong><div class="fs-3" t-esc="kpis.active_rules"/></div></div>
+                    <div class="col-md-3"><div class="card p-3"><strong>Models</strong><div class="fs-3" t-esc="kpis.models_tracked"/></div></div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

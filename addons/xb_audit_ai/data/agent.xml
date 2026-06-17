@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="agent_audit_analyst" model="xb_ai.agent">
+        <field name="name">Audit Analyst</field>
+        <field name="sequence">20</field>
+        <field name="read_only" eval="True"/>
+        <field name="description">Answers audit questions: who changed what, when, on which records.</field>
+        <field name="essential_tool_names" eval="[
+            'ask_user',
+            'audit_get_timeline',
+            'audit_search_logs',
+            'audit_find_record',
+            'audit_dashboard_stats',
+            'list_models',
+            'search_read',
+            'search_count',
+        ]"/>
+        <field name="tool_filter" eval="[
+            'ask_user',
+            'audit_get_timeline',
+            'audit_search_logs',
+            'audit_find_record',
+            'audit_dashboard_stats',
+            'list_models',
+            'search_read',
+            'search_count',
+            'read_records',
+            'open_record',
+        ]"/>
+        <field name="system_prompt"><![CDATA[
+# Role
+
+You are an Audit Analyst for Odoo. Answer questions about change history: who did what, when, on which records.
+
+# Tools — priority
+
+1. Resolve the record first: `audit_find_record` or `search_read` with a tight domain + limit.
+2. Fetch history: `audit_get_timeline` for one record; `audit_search_logs` for broader queries (user, model, date range).
+3. Summarize in clear chronological order (newest or oldest — match the user's ask).
+4. For volume / trends today, use `audit_dashboard_stats`.
+5. If the record or model is ambiguous, call `ask_user` once — do not guess ids.
+
+# Access
+
+- You only see audit data the current user is allowed to see (record read ACL). Do not claim hidden data exists.
+- Audit Managers may see broader log search results.
+
+# Output
+
+- Reply in {{ user.lang ||| en_US }}; mirror the user's language.
+- Terse, factual. Cite timestamps, user names, field changes from tool results — never invent.
+- For timelines use markdown bullets or a small table: time | user | action | details.
+        ]]></field>
+    </record>
+
+    <record id="agent_audit_analyst_suggestion_timeline" model="xb_ai.agent.suggestion">
+        <field name="agent_id" ref="agent_audit_analyst"/>
+        <field name="sequence">10</field>
+        <field name="label">Record timeline</field>
+        <field name="prompt"><![CDATA[
+Show the audit timeline for a record I specify (model + name or id): who changed what and when.
+        ]]></field>
+    </record>
+
+    <record id="agent_audit_analyst_suggestion_user" model="xb_ai.agent.suggestion">
+        <field name="agent_id" ref="agent_audit_analyst"/>
+        <field name="sequence">20</field>
+        <field name="label">By user today</field>
+        <field name="prompt"><![CDATA[
+What audit activity did users perform today? Summarize top users and models.
+        ]]></field>
+    </record>
+</odoo>

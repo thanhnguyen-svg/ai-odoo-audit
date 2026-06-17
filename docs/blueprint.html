@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<title>AI Audit System — Blueprint</title>
+<style>
+body { font-family:"Segoe UI",system-ui,sans-serif; color:#0f172a; line-height:1.5; font-size:10.5pt; max-width:960px; margin:0 auto; padding:1rem; }
+h1 { font-size:1.5rem; border-bottom:3px solid #0284c7; padding-bottom:.35rem; }
+h2 { font-size:1.1rem; color:#0284c7; margin:1.4rem 0 .5rem; border-bottom:1px solid #cbd5e1; }
+h3 { font-size:1rem; color:#6d28d9; margin:1rem 0 .4rem; }
+p,li { color:#475569; }
+table { width:100%; border-collapse:collapse; font-size:9.5pt; margin:.5rem 0; }
+th,td { border:1px solid #cbd5e1; padding:.4rem .5rem; text-align:left; vertical-align:top; }
+th { background:#1e293b; color:#fff; }
+tr:nth-child(even) td { background:#f8fafc; }
+.box { background:#ecfdf5; border-left:4px solid #047857; padding:.75rem 1rem; margin:.75rem 0; border-radius:0 6px 6px 0; }
+.info { background:#eff6ff; border-left:4px solid #2563eb; }
+code { background:#f1f5f9; padding:.1rem .25rem; border-radius:3px; font-size:9pt; }
+.phase { display:inline-block; font-size:8pt; background:#e0f2fe; color:#0369a1; padding:.1rem .4rem; border-radius:4px; }
+.done { color:#047857; font-weight:600; }
+.todo { color:#b45309; }
+.task-id { font-family:monospace; color:#64748b; font-size:9pt; }
+.meta { font-size:9pt; color:#64748b; }
+pre { background:#f8fafc; border:1px solid #e2e8f0; padding:.75rem; font-size:9pt; border-radius:6px; }
+.tier { border:1px solid #e2e8f0; border-radius:8px; padding:.75rem 1rem; margin:.6rem 0; }
+.tier h4 { margin:0 0 .4rem; color:#0f172a; font-size:10pt; }
+.tier small { color:#64748b; }
+.warn { background:#fffbeb; border-left:4px solid #b45309; padding:.75rem 1rem; margin:.75rem 0; border-radius:0 6px 6px 0; }
+</style>
+</head>
+<body>
+
+<h1>AI Audit System (CC1)</h1>
+<p class="meta">Blueprint · Repo <code>cc1/ai-odoo-audit</code> · Odoo 17 · 2026-06-15 · Stack: <code>xb_audit_trail</code> + <code>xb_audit_ai</code> + <code>ai_core</code> · Markdown docs: <code>docs/README.md</code></p>
+
+<div class="box">
+<strong>Đã chốt:</strong> 2 module · MCP tool + agent · Local LLM first · RBAC theo record ACL · 2 menu AI (Intelligence + Chat) · Meta-audit Q&amp;A defer · Triển khai ngay.
+</div>
+
+<h2>1. Scope</h2>
+<table>
+<tr><th>Thành phần</th><th>Module</th><th>Trạng thái</th></tr>
+<tr><td>FAST create / FULL write audit engine</td><td><code>xb_audit_trail</code></td><td class="done">MVP</td></tr>
+<tr><td>Rules, logs, retention cron 90d</td><td><code>xb_audit_trail</code></td><td class="done">MVP</td></tr>
+<tr><td>Admin dashboard (volume, top users/models)</td><td><code>xb_audit_trail</code></td><td class="done">MVP</td></tr>
+<tr><td>UI trace (view/print/export) opt-in</td><td><code>xb_audit_trail</code></td><td class="done">MVP</td></tr>
+<tr><td>MCP: timeline, search, find record, stats</td><td><code>xb_audit_ai</code></td><td class="done">MVP</td></tr>
+<tr><td>Agent Audit Analyst (read-only)</td><td><code>xb_audit_ai</code></td><td class="done">MVP</td></tr>
+<tr><td>Intelligence dashboard + Audit AI Chat menu</td><td><code>xb_audit_ai</code></td><td class="done">MVP</td></tr>
+<tr><td>Docker lab :8069 / PG :5449</td><td>root</td><td class="done">MVP</td></tr>
+<tr><td>Tier 1 transactional outbox (scaffold)</td><td><code>xb_audit_trail</code></td><td class="done">Scaffold OFF</td></tr>
+<tr><td>Tier 2 Debezium WAL / Tier 3 Kafka</td><td>—</td><td class="todo">Defer</td></tr>
+<tr><td>Meta-audit (log Q&amp;A sessions)</td><td>—</td><td class="todo">Defer</td></tr>
+<tr><td>S3 cold / ES (Tier 3)</td><td>—</td><td class="todo">Defer v2</td></tr>
+</table>
+
+<h2>2. Kiến trúc hiện tại (MVP)</h2>
+<pre>
+User → Odoo UI (Dashboard / Chat)
+         ↓
+    xb_ai.session + Audit Analyst agent
+         ↓
+    xb_mcp tools (audit_*)
+         ↓
+    xb_audit_trail (rules → logs → retention)
+         ↓
+    PostgreSQL
+</pre>
+
+<h2>2.1 Kiến trúc 3 tier (roadmap)</h2>
+<p>Mặc định production: <strong>sync writer</strong> (FAST). Tier 1 đã scaffold, tắt bằng feature flag.</p>
+
+<div class="tier">
+<h4>Tier 0 — Sync direct <span class="done">Đang chạy</span></h4>
+<small>Hook <code>base</code> → ghi thẳng <code>xb.audit.log</code> cùng TX. Benchmark ≥1 270 rec/s @ FAST create.</small>
+<pre>Odoo CRUD → rule engine → xb.audit.log (sync)</pre>
+</div>
+
+<div class="tier">
+<h4>Tier 1 — Transactional outbox <span class="done">Scaffold</span></h4>
+<small>Cùng TX ghi <code>xb.audit.outbox</code> + <code>idempotency_key</code>; cron relay → <code>xb.audit.log</code>. Bật khi staging KPI fail hoặc tách Audit DB.</small>
+<pre>Odoo CRUD → rule engine → xb.audit.outbox (same TX)
+              ↓ cron relay (1 min)
+         xb.audit.log</pre>
+<p><strong>Bật Tier 1:</strong> System Parameter <code>xb_audit_trail.use_outbox</code> = <code>True</code> (mặc định <code>False</code>).</p>
+<ul>
+<li>Metadata HTTP/user capture <strong>lúc enqueue</strong> (trong request Odoo)</li>
+<li>Relay batch 500 · retry max 5 · state dead letter</li>
+<li>Health: <code>GET /xb_audit/health</code> → <code>outbox</code> stats khi bật</li>
+</ul>
+</div>
+
+<div class="tier">
+<h4>Tier 2 — WAL / Debezium <span class="todo">Phase 3–4</span></h4>
+<small>Shadow audit: bắt SQL trực tiếp, migration, bulk import. <strong>Không thay</strong> timeline semantic (user, rule FAST/FULL, UI trace).</small>
+<pre>PostgreSQL WAL → Debezium → audit writer / analytics</pre>
+</div>
+
+<div class="tier">
+<h4>Tier 3 — Kafka pipeline <span class="todo">Phase 5+</span></h4>
+<small>≥500k events/day hoặc fan-out SIEM + ES + S3. Entry từ relay Tier 1, không Odoo → Kafka trực tiếp.</small>
+<pre>Outbox relay → Kafka → hot PG + ES + cold S3</pre>
+</div>
+
+<div class="box warn">
+<strong>Gate chuyển tier:</strong> Tier 1 khi p95 <code>sale.order</code>/<code>account.move</code> không đạt KPI · Tier 2 khi cần capture ngoài ORM · Tier 3 khi volume/fan-out enterprise.
+</div>
+
+<h2>3. Roadmap &amp; tasklist</h2>
+
+<h3><span class="phase">P0</span> Core audit <span class="done">Done</span></h3>
+<ul>
+<li><span class="task-id">P0-1</span> Hook <code>base</code> create/write/unlink/read</li>
+<li><span class="task-id">P0-2</span> Rule model FAST/FULL + cache</li>
+<li><span class="task-id">P0-3</span> Log + log lines + demo rule <code>res.partner</code></li>
+<li><span class="task-id">P0-4</span> Retention cron purge</li>
+</ul>
+
+<h3><span class="phase">P1</span> Admin UX <span class="done">Done</span></h3>
+<ul>
+<li><span class="task-id">P1-1</span> Views rules/logs/menus</li>
+<li><span class="task-id">P1-2</span> OWL dashboard <code>get_dashboard_data()</code></li>
+<li><span class="task-id">P1-3</span> RBAC Audit User / Audit Manager</li>
+</ul>
+
+<h3><span class="phase">P2</span> UI trace <span class="done">Done</span></h3>
+<ul>
+<li><span class="task-id">P2-1</span> Rule flags track_view/print/export…</li>
+<li><span class="task-id">P2-2</span> JSON route <code>/xb_audit/log_ui_event</code></li>
+</ul>
+
+<h3><span class="phase">P3</span> AI layer <span class="done">Done</span></h3>
+<ul>
+<li><span class="task-id">P3-1</span> MCP tools: timeline, search, find, stats</li>
+<li><span class="task-id">P3-2</span> Agent Audit Analyst + suggestions</li>
+<li><span class="task-id">P3-3</span> Intelligence dashboard + Chat menu</li>
+<li><span class="task-id">P3-4</span> <code>get_timeline()</code> + ACL filter on search</li>
+</ul>
+
+<h3><span class="phase">P4</span> Hardening <span class="done">Done (MVP)</span></h3>
+<ul>
+<li><span class="task-id">P4-1</span> Unit tests hook + MCP tools <span class="done">Done</span></li>
+<li><span class="task-id">P4-2</span> Benchmark lab DB <code>audit_xb</code> + <code>run_benchmark_xb.sh</code> <span class="done">Done</span></li>
+<li><span class="task-id">P4-3</span> DB indexes <code>(model_name, res_id, create_date)</code> <span class="done">Done</span></li>
+<li><span class="task-id">P4-4</span> HTTP session/request correlation (OCA pattern) <span class="done">Done</span></li>
+<li><span class="task-id">P4-5</span> Record form audit timeline panel (OWL) <span class="done">Done</span></li>
+<li><span class="task-id">P4-6</span> Health endpoint <code>GET /xb_audit/health</code> <span class="done">Done</span></li>
+<li><span class="task-id">P4-7</span> PG monthly partition — defer v2 (ORM complexity)</li>
+</ul>
+
+<h3><span class="phase">P5</span> Tier 1 outbox <span class="done">Scaffold</span></h3>
+<ul>
+<li><span class="task-id">P5-1</span> Model <code>xb.audit.outbox</code> + idempotency_key <span class="done">Done</span></li>
+<li><span class="task-id">P5-2</span> Relay cron + dispatch từ rule engine <span class="done">Done</span></li>
+<li><span class="task-id">P5-3</span> Feature flag <code>xb_audit_trail.use_outbox</code> (default OFF) <span class="done">Done</span></li>
+<li><span class="task-id">P5-4</span> Staging KPI gate trước khi bật production <span class="todo">Next</span></li>
+</ul>
+
+<h2>4. Docker</h2>
+<pre>
+cd cc1/ai-odoo-audit
+docker compose up -d
+bash scripts/init_db.sh
+# http://127.0.0.1:8069/web/login?db=ai_audit_lab  admin/admin
+</pre>
+
+<h2>5. Menus</h2>
+<table>
+<tr><th>Menu</th><th>Action</th></tr>
+<tr><td>Audit Trail → Dashboard</td><td>Admin stats (today, rules, top users/models)</td></tr>
+<tr><td>Audit Trail → Intelligence Dashboard</td><td>AI-oriented stats + link to chat</td></tr>
+<tr><td>Audit Trail → Audit AI Chat</td><td>Opens Audit Analyst via <code>action_start_chat</code></td></tr>
+<tr><td>Audit Trail → Audit Logs</td><td>Log browser</td></tr>
+<tr><td>Configuration → Logging Rules</td><td>Audit Manager only</td></tr>
+</table>
+
+<h2>6. RBAC</h2>
+<ul>
+<li><strong>Audit User:</strong> read logs; AI Q&amp;A scoped to records user can read.</li>
+<li><strong>Audit Manager:</strong> configure rules; full log search via MCP.</li>
+<li>Assign groups under Settings → Users (lab: admin is Manager).</li>
+</ul>
+
+<div class="box info">
+Benchmark lab: <code>benchmark/</code> (5 module: OCA, Inom, Top, Zehn, XB) · Blueprint chi tiết: <code>benchmark/report/xb_unified_audit-blueprint-v1.0.1.html</code>
+</div>
+
+</body>
+</html>

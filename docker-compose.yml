@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-bookworm
+    container_name: ai-audit-pg
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+      POSTGRES_DB: postgres
+    ports:
+      - "5449:5432"
+    volumes:
+      - ai_audit_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  odoo:
+    image: odoo:17.0
+    container_name: ai-audit-odoo
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8069:8069"
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - ./config/odoo.conf:/etc/odoo/odoo.conf:ro
+      - ./addons:/mnt/addons:ro
+      - ../ai_core:/mnt/ai_core:ro
+      - ai_audit_odoo:/var/lib/odoo
+
+volumes:
+  ai_audit_pg:
+  ai_audit_odoo:

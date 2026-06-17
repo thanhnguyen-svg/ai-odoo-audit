@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_xb_audit_root"
+              name="Audit Trail"
+              groups="xb_audit_trail.group_xb_audit_user"
+              sequence="85"/>
+
+    <menuitem id="menu_xb_audit_dashboard"
+              name="Dashboard"
+              parent="menu_xb_audit_root"
+              action="action_xb_audit_dashboard"
+              sequence="5"/>
+
+    <menuitem id="menu_xb_audit_logs"
+              name="Audit Logs"
+              parent="menu_xb_audit_root"
+              action="action_xb_audit_logs"
+              sequence="10"/>
+
+    <menuitem id="menu_xb_audit_config"
+              name="Configuration"
+              parent="menu_xb_audit_root"
+              groups="xb_audit_trail.group_xb_audit_manager"
+              sequence="90"/>
+
+    <menuitem id="menu_xb_audit_rules"
+              name="Logging Rules"
+              parent="menu_xb_audit_config"
+              action="action_xb_audit_rules"
+              sequence="10"/>
+</odoo>

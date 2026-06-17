@@ -1,0 +1,136 @@
+{
+  "odoo_version": "17.0",
+  "url": "http://127.0.0.1:8117",
+  "db": "audit_xb",
+  "model": "res.partner",
+  "chunk_size": 100,
+  "scale_sizes": [100000, 200000, 300000],
+  "modes_run": ["baseline_off", "sync_on", "outbox_on"],
+  "note": "baseline_off = module installed, rule inactive; sync_on = FAST + xb_audit_log same TX; outbox_on = enqueue + relay (100k complete; 200k/300k relay needs longer batch run)",
+  "results": {
+    "baseline_off": {
+      "mode": "baseline_off",
+      "scenarios": {
+        "scale_100000": {
+          "target_count": 100000,
+          "created": 100000,
+          "create_seconds": 160.99,
+          "create_per_sec": 621.14,
+          "ms_per_record": 1.61,
+          "logs_after": 0,
+          "log_ratio": 0.0
+        },
+        "scale_200000": {
+          "target_count": 200000,
+          "created": 200000,
+          "create_seconds": 306.67,
+          "create_per_sec": 652.16,
+          "ms_per_record": 1.533,
+          "logs_after": 0,
+          "log_ratio": 0.0
+        },
+        "scale_300000": {
+          "target_count": 300000,
+          "created": 300000,
+          "create_seconds": 438.67,
+          "create_per_sec": 683.89,
+          "ms_per_record": 1.462,
+          "logs_after": 0,
+          "log_ratio": 0.0
+        }
+      },
+      "errors": []
+    },
+    "sync_on": {
+      "mode": "sync_on",
+      "scenarios": {
+        "scale_100000": {
+          "target_count": 100000,
+          "created": 100000,
+          "create_seconds": 165.24,
+          "create_per_sec": 605.17,
+          "ms_per_record": 1.652,
+          "logs_after": 100000,
+          "log_ratio": 1.0
+        },
+        "scale_200000": {
+          "target_count": 200000,
+          "created": 200000,
+          "create_seconds": 298.88,
+          "create_per_sec": 669.17,
+          "ms_per_record": 1.494,
+          "logs_after": 200000,
+          "log_ratio": 1.0
+        },
+        "scale_300000": {
+          "target_count": 300000,
+          "created": 300000,
+          "create_seconds": 477.13,
+          "create_per_sec": 628.76,
+          "ms_per_record": 1.59,
+          "logs_after": 300000,
+          "log_ratio": 1.0
+        }
+      },
+      "errors": []
+    },
+    "outbox_on": {
+      "mode": "outbox_on",
+      "scenarios": {
+        "scale_100000": {
+          "target_count": 100000,
+          "created": 100000,
+          "create_seconds": 188.71,
+          "create_per_sec": 529.92,
+          "ms_per_record": 1.887,
+          "logs_after": 100000,
+          "log_ratio": 1.0,
+          "relay_seconds": 123.36,
+          "total_seconds": 312.07,
+          "total_per_sec": 320.44
+        }
+      },
+      "errors": [
+        "scale_200000: relay aborted mid-batch (InFailedSqlTransaction) — partial relay ~135k/200k",
+        "scale_300000: not run (blocked by pending outbox from 200k)"
+      ]
+    }
+  },
+  "overhead": {
+    "scale_100000": {
+      "baseline_seconds": 160.99,
+      "baseline_per_sec": 621.14,
+      "sync_seconds": 165.24,
+      "sync_per_sec": 605.17,
+      "sync_overhead_pct": 2.64,
+      "outbox_create_seconds": 188.71,
+      "outbox_create_per_sec": 529.92,
+      "outbox_create_overhead_pct": 17.22,
+      "outbox_relay_seconds": 123.36,
+      "outbox_total_seconds": 312.07,
+      "outbox_total_per_sec": 320.44,
+      "outbox_total_overhead_pct": 93.84
+    },
+    "scale_200000": {
+      "baseline_seconds": 306.67,
+      "baseline_per_sec": 652.16,
+      "sync_seconds": 298.88,
+      "sync_per_sec": 669.17,
+      "sync_overhead_pct": -2.54,
+      "outbox_create_seconds": null,
+      "outbox_create_overhead_pct": null,
+      "note": "outbox incomplete at this scale"
+    },
+    "scale_300000": {
+      "baseline_seconds": 438.67,
+      "baseline_per_sec": 683.89,
+      "sync_seconds": 477.13,
+      "sync_per_sec": 628.76,
+      "sync_overhead_pct": 8.77,
+      "outbox_create_seconds": null,
+      "outbox_create_overhead_pct": null,
+      "note": "outbox incomplete at this scale"
+    }
+  },
+  "generated_at": "2026-06-17T03:20:00+00:00"
+}

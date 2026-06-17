@@ -1,0 +1,29 @@
+{
+  "generated_at": "2026-06-17T05:00:00+00:00",
+  "db": "audit_xb",
+  "model": "sale.order",
+  "log_mode": "fast",
+  "modules": ["sale", "sale_management", "xb_audit_trail"],
+  "functional_test": {
+    "create_5_so": {"audit_logs": 5, "seconds": 0.14},
+    "write_note_5_so": {"write_logs": 5, "log_lines": 0},
+    "confirm_1_so": {"total_logs_after": 11, "note": "state change triggers multiple write logs (SO + lines)"}
+  },
+  "create_benchmark": {
+    "scale_100": {
+      "baseline_off": {"seconds": 1.06, "so_per_sec": 94.7, "logs": 0},
+      "sync_fast": {"seconds": 1.04, "so_per_sec": 96.2, "logs": 100, "overhead_pct": -1.6}
+    },
+    "scale_1000": {
+      "baseline_off": {"seconds": 9.97, "so_per_sec": 100.3, "logs": 0},
+      "sync_fast": {"seconds": 10.61, "so_per_sec": 94.2, "logs": 1000, "overhead_pct": 6.4}
+    }
+  },
+  "rule": {
+    "name": "Sale Order (staging pilot)",
+    "log_create": true,
+    "log_write": true,
+    "log_unlink": true,
+    "log_mode": "fast"
+  }
+}

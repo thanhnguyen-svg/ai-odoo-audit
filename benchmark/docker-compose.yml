@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-bookworm
+    container_name: audit-bench-pg
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+      POSTGRES_DB: postgres
+    ports:
+      - "5448:5432"
+    volumes:
+      - audit_bench_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  odoo:
+    image: odoo:17.0
+    container_name: audit-bench-odoo
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8069:8069"
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - ./config/odoo.conf:/etc/odoo/odoo.conf:ro
+      - ../../../oca:/mnt/oca:ro
+      - ../addons:/mnt/xb_audit:ro
+      - audit_bench_odoo:/var/lib/odoo
+
+volumes:
+  audit_bench_pg:
+  audit_bench_odoo:

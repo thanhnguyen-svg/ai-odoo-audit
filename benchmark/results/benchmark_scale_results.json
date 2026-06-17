@@ -1,0 +1,335 @@
+{
+  "generated_at": "2026-06-16T04:51:44.770627+00:00",
+  "odoo_version": "17.0",
+  "url": "http://127.0.0.1:8117",
+  "model": "res.partner",
+  "chunk_size": 100,
+  "scale_sizes": [
+    1000,
+    100000,
+    300000,
+    500000
+  ],
+  "mode": "bulk_create_audit_on",
+  "solutions": {
+    "oca": {
+      "solution": "oca",
+      "label": "OCA auditlog",
+      "db": "audit_oca",
+      "partner_model_id": 86,
+      "rule_id": 1,
+      "scenarios": {
+        "scale_1000": {
+          "target_count": 1000,
+          "created": 1000,
+          "create_seconds": 1.92,
+          "create_per_sec": 519.56,
+          "ms_per_record": 1.925,
+          "partners_in_db": 1000,
+          "logs_after": 1000,
+          "lines_after": 2000,
+          "log_ratio": 1.0
+        },
+        "scale_100000": {
+          "target_count": 100000,
+          "created": 100000,
+          "create_seconds": 150.54,
+          "create_per_sec": 664.29,
+          "ms_per_record": 1.505,
+          "partners_in_db": 100000,
+          "logs_after": 100000,
+          "lines_after": 200000,
+          "log_ratio": 1.0
+        },
+        "scale_300000": {
+          "target_count": 300000,
+          "created": 300000,
+          "create_seconds": 439.16,
+          "create_per_sec": 683.13,
+          "ms_per_record": 1.464,
+          "partners_in_db": 300000,
+          "logs_after": 300000,
+          "lines_after": 600000,
+          "log_ratio": 1.0
+        },
+        "scale_500000": {
+          "target_count": 500000,
+          "created": 500000,
+          "create_seconds": 737.18,
+          "create_per_sec": 678.26,
+          "ms_per_record": 1.474,
+          "partners_in_db": 500000,
+          "logs_after": 500000,
+          "lines_after": 1000000,
+          "log_ratio": 1.0
+        }
+      },
+      "db_stats": {
+        "res_partner": 680353792,
+        "auditlog_log_line": 206258176,
+        "auditlog_log": 95518720,
+        "auditlog_rule": 65536,
+        "auditlog_http_session": 32768,
+        "auditlog_http_request": 24576,
+        "auditlog_rule_ir_model_fields_rel": 16384,
+        "audittail_rules_users": 16384,
+        "auditlog_rule_res_users_rel": 16384,
+        "auditlog_autovacuum": 8192
+      },
+      "errors": []
+    },
+    "inom": {
+      "solution": "inom",
+      "label": "InomERP Audit Trail",
+      "db": "audit_inom",
+      "partner_model_id": 86,
+      "rule_id": 1,
+      "scenarios": {
+        "scale_1000": {
+          "target_count": 1000,
+          "created": 1000,
+          "create_seconds": 1.2,
+          "create_per_sec": 830.53,
+          "ms_per_record": 1.204,
+          "partners_in_db": 1000,
+          "logs_after": 1000,
+          "lines_after": 0,
+          "log_ratio": 1.0
+        },
+        "scale_100000": {
+          "target_count": 100000,
+          "created": 100000,
+          "create_seconds": 85.92,
+          "create_per_sec": 1163.86,
+          "ms_per_record": 0.859,
+          "partners_in_db": 100000,
+          "logs_after": 100000,
+          "lines_after": 0,
+          "log_ratio": 1.0
+        },
+        "scale_300000": {
+          "target_count": 300000,
+          "created": 300000,
+          "create_seconds": 255.98,
+          "create_per_sec": 1171.98,
+          "ms_per_record": 0.853,
+          "partners_in_db": 300000,
+          "logs_after": 300000,
+          "lines_after": 0,
+          "log_ratio": 1.0
+        },
+        "scale_500000": {
+          "target_count": 500000,
+          "created": 500000,
+          "create_seconds": 404.94,
+          "create_per_sec": 1234.75,
+          "ms_per_record": 0.81,
+          "partners_in_db": 500000,
+          "logs_after": 500000,
+          "lines_after": 0,
+          "log_ratio": 1.0
+        }
+      },
+      "db_stats": {
+        "res_partner": 704012288,
+        "inom_audit_trail_log": 120160256,
+        "inom_audit_trail_rule": 65536,
+        "inom_audit_trail_log_line": 24576,
+        "inom_audit_trail_rule_ir_model_fields_rel": 16384
+      },
+      "errors": []
+    },
+    "top": {
+      "solution": "top",
+      "label": "TopBusiness User Audit Log",
+      "db": "audit_top",
+      "partner_model_id": 86,
+      "rule_id": 1,
+      "scenarios": {
+        "scale_1000": {
+          "target_count": 1000,
+          "created": 1000,
+          "create_seconds": 3.94,
+          "create_per_sec": 253.74,
+          "ms_per_record": 3.941,
+          "partners_in_db": 1000,
+          "logs_after": 1000,
+          "lines_after": 2000,
+          "log_ratio": 1.0
+        },
+        "scale_100000": {
+          "target_count": 100000,
+          "created": 100000,
+          "create_seconds": 308.32,
+          "create_per_sec": 324.34,
+          "ms_per_record": 3.083,
+          "partners_in_db": 100000,
+          "logs_after": 100000,
+          "lines_after": 200000,
+          "log_ratio": 1.0
+        },
+        "scale_300000": {
+          "target_count": 300000,
+          "created": 300000,
+          "create_seconds": 909.58,
+          "create_per_sec": 329.82,
+          "ms_per_record": 3.032,
+          "partners_in_db": 300000,
+          "logs_after": 300000,
+          "lines_after": 600000,
+          "log_ratio": 1.0
+        },
+        "scale_500000": {
+          "target_count": 500000,
+          "created": 500000,
+          "create_seconds": 1570.8,
+          "create_per_sec": 318.31,
+          "ms_per_record": 3.142,
+          "partners_in_db": 500000,
+          "logs_after": 500000,
+          "lines_after": 1000000,
+          "log_ratio": 1.0
+        }
+      },
+      "db_stats": {
+        "res_partner": 670793728,
+        "top_user_audit_log": 226590720,
+        "top_user_audit_log_line": 183697408,
+        "top_user_audit_rule": 49152,
+        "top_user_audit_configuration": 32768
+      },
+      "errors": []
+    },
+    "zehn": {
+      "solution": "zehn",
+      "label": "Zehntech Advanced Audit Log",
+      "db": "audit_zehn",
+      "partner_model_id": 86,
+      "rule_id": 1,
+      "scenarios": {
+        "scale_1000": {
+          "target_count": 1000,
+          "created": 1000,
+          "create_seconds": 2.88,
+          "create_per_sec": 347.65,
+          "ms_per_record": 2.876,
+          "partners_in_db": 1000,
+          "logs_after": 1000,
+          "lines_after": 2000,
+          "log_ratio": 1.0
+        },
+        "scale_100000": {
+          "target_count": 100000,
+          "created": 100000,
+          "create_seconds": 229.45,
+          "create_per_sec": 435.83,
+          "ms_per_record": 2.294,
+          "partners_in_db": 100000,
+          "logs_after": 100000,
+          "lines_after": 200000,
+          "log_ratio": 1.0
+        },
+        "scale_300000": {
+          "target_count": 300000,
+          "created": 300000,
+          "create_seconds": 607.97,
+          "create_per_sec": 493.44,
+          "ms_per_record": 2.027,
+          "partners_in_db": 300000,
+          "logs_after": 300000,
+          "lines_after": 600000,
+          "log_ratio": 1.0
+        },
+        "scale_500000": {
+          "target_count": 500000,
+          "created": 500000,
+          "create_seconds": 1008.68,
+          "create_per_sec": 495.7,
+          "ms_per_record": 2.017,
+          "partners_in_db": 500000,
+          "logs_after": 500000,
+          "lines_after": 1000000,
+          "log_ratio": 1.0
+        }
+      },
+      "db_stats": {
+        "res_partner": 698933248,
+        "auditlog_log_line": 206258176,
+        "auditlog_log": 95518720,
+        "auditlog_rule": 81920,
+        "auditlog_http_session": 65536,
+        "auditlog_http_request": 49152,
+        "audittail_rules_users": 16384,
+        "auditlog_config": 16384,
+        "auditlog_rule_ir_model_fields_rel": 16384,
+        "auditlog_rule_res_users_rel": 16384,
+        "auditlog_autovacuum": 8192
+      },
+      "errors": []
+    },
+    "xb": {
+      "solution": "xb",
+      "label": "XB Unified Audit Trail",
+      "db": "audit_xb",
+      "partner_model_id": 86,
+      "rule_id": 1,
+      "scenarios": {
+        "scale_1000": {
+          "target_count": 1000,
+          "created": 1000,
+          "create_seconds": 1.14,
+          "create_per_sec": 874.19,
+          "ms_per_record": 1.144,
+          "partners_in_db": 1000,
+          "logs_after": 1000,
+          "lines_after": 0,
+          "log_ratio": 1.0
+        },
+        "scale_100000": {
+          "target_count": 100000,
+          "created": 100000,
+          "create_seconds": 81.13,
+          "create_per_sec": 1232.51,
+          "ms_per_record": 0.811,
+          "partners_in_db": 100000,
+          "logs_after": 100000,
+          "lines_after": 0,
+          "log_ratio": 1.0
+        },
+        "scale_300000": {
+          "target_count": 300000,
+          "created": 300000,
+          "create_seconds": 234.09,
+          "create_per_sec": 1281.57,
+          "ms_per_record": 0.78,
+          "partners_in_db": 300000,
+          "logs_after": 300000,
+          "lines_after": 0,
+          "log_ratio": 1.0
+        },
+        "scale_500000": {
+          "target_count": 500000,
+          "created": 500000,
+          "create_seconds": 367.61,
+          "create_per_sec": 1360.14,
+          "ms_per_record": 0.735,
+          "partners_in_db": 500000,
+          "logs_after": 500000,
+          "lines_after": 0,
+          "log_ratio": 1.0
+        }
+      },
+      "db_stats": {
+        "res_partner": 298123264,
+        "xb_audit_log": 142114816,
+        "xb_audit_rule": 81920,
+        "xb_audit_retention": 32768,
+        "xb_audit_http_session": 32768,
+        "xb_audit_log_line": 24576,
+        "xb_audit_http_request": 24576,
+        "ir_model_fields_xb_audit_rule_rel": 16384
+      },
+      "errors": []
+    }
+  }
+}

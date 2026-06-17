@@ -1,0 +1,42 @@
+{
+  "generated_at": "2026-06-17T06:47:21.077493+00:00",
+  "url": "http://127.0.0.1:8069",
+  "db": "ai_audit_lab",
+  "model": "sale.order",
+  "log_mode": "fast",
+  "scale": 100000,
+  "chunk": 50,
+  "phases": [
+    "create",
+    "write",
+    "confirm"
+  ],
+  "results": {
+    "baseline_off": {
+      "mode": "baseline_off",
+      "scale": 100000,
+      "create": "PhaseResult(seconds=402.09, count=100000, per_sec=248.7, logs=0, lines=0)",
+      "write": "PhaseResult(seconds=37.87, count=100000, per_sec=2640.51, logs=0, lines=0)",
+      "confirm": "PhaseResult(seconds=2418.09, count=100000, per_sec=41.36, logs=0, lines=0)",
+      "order_ids": [],
+      "errors": []
+    },
+    "audit_on": {
+      "mode": "audit_on",
+      "scale": 100000,
+      "create": "PhaseResult(seconds=402.62, count=100000, per_sec=248.37, logs=100000, lines=0)",
+      "write": "PhaseResult(seconds=50.58, count=100000, per_sec=1977.0, logs=100000, lines=0)",
+      "confirm": "PhaseResult(seconds=2841.98, count=100000, per_sec=35.19, logs=100000, lines=0)",
+      "order_ids": [],
+      "errors": []
+    }
+  },
+  "overhead": {
+    "create_overhead_pct": 0.13,
+    "write_overhead_pct": 33.56,
+    "confirm_overhead_pct": 17.53,
+    "total_baseline_s": 2858.05,
+    "total_audit_s": 3295.18,
+    "total_overhead_pct": 15.29
+  }
+}

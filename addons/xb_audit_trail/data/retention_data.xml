@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="retention_default" model="xb.audit.retention">
+        <field name="name">Default 90 days</field>
+        <field name="days">90</field>
+    </record>
+    <record id="ir_cron_audit_purge" model="ir.cron">
+        <field name="name">XB Audit: purge old logs</field>
+        <field name="model_id" ref="model_xb_audit_retention"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_purge_old_logs()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="rule_res_partner_demo" model="xb.audit.rule">
+        <field name="name">Contacts (benchmark)</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="log_create" eval="True"/>
+        <field name="log_write" eval="True"/>
+        <field name="log_unlink" eval="True"/>
+        <field name="log_read" eval="False"/>
+        <field name="log_mode">fast</field>
+    </record>
+</odoo>

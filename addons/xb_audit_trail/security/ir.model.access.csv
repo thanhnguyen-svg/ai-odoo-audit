@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_xb_audit_rule_manager,xb.audit.rule manager,model_xb_audit_rule,group_xb_audit_manager,1,1,1,1
+access_xb_audit_rule_user,xb.audit.rule user,model_xb_audit_rule,group_xb_audit_user,1,0,0,0
+access_xb_audit_log_manager,xb.audit.log manager,model_xb_audit_log,group_xb_audit_manager,1,1,1,1
+access_xb_audit_log_user,xb.audit.log user,model_xb_audit_log,group_xb_audit_user,1,0,0,0
+access_xb_audit_log_line_manager,xb.audit.log.line manager,model_xb_audit_log_line,group_xb_audit_manager,1,1,1,1
+access_xb_audit_log_line_user,xb.audit.log.line user,model_xb_audit_log_line,group_xb_audit_user,1,0,0,0
+access_xb_audit_retention_manager,xb.audit.retention manager,model_xb_audit_retention,group_xb_audit_manager,1,1,1,1
+access_xb_audit_http_session_manager,xb.audit.http.session manager,model_xb_audit_http_session,group_xb_audit_manager,1,0,0,0
+access_xb_audit_http_session_user,xb.audit.http.session user,model_xb_audit_http_session,group_xb_audit_user,1,0,0,0
+access_xb_audit_http_request_manager,xb.audit.http.request manager,model_xb_audit_http_request,group_xb_audit_manager,1,0,0,0
+access_xb_audit_http_request_user,xb.audit.http.request user,model_xb_audit_http_request,group_xb_audit_user,1,0,0,0
+access_xb_audit_outbox_manager,xb.audit.outbox manager,model_xb_audit_outbox,group_xb_audit_manager,1,1,1,1

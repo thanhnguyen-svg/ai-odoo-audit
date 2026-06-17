@@ -1,0 +1,170 @@
+{
+  "odoo_version": "17.0",
+  "url": "http://127.0.0.1:8117",
+  "db": "audit_xb",
+  "model": "res.partner",
+  "log_mode": "full",
+  "scenario": "bulk_create_then_write_phone",
+  "chunk_size": 100,
+  "scale_sizes": [
+    100000,
+    200000,
+    300000
+  ],
+  "modes_run": [
+    "baseline_off",
+    "sync_full"
+  ],
+  "results": {
+    "baseline_off": {
+      "mode": "baseline_off",
+      "scenarios": {
+        "scale_100000": {
+          "target_count": 100000,
+          "created": 100000,
+          "written": 100000,
+          "create_seconds": 152.2,
+          "write_seconds": 172.14,
+          "total_seconds": 324.34,
+          "create_per_sec": 657.03,
+          "write_per_sec": 580.93,
+          "total_per_sec": 308.32,
+          "logs_after": 0,
+          "lines_after": 0,
+          "write_log_ratio": 0.0,
+          "lines_per_write": 0.0,
+          "rule_id": 1
+        },
+        "scale_200000": {
+          "target_count": 200000,
+          "created": 200000,
+          "written": 200000,
+          "create_seconds": 285.69,
+          "write_seconds": 365.29,
+          "total_seconds": 650.98,
+          "create_per_sec": 700.06,
+          "write_per_sec": 547.51,
+          "total_per_sec": 307.23,
+          "logs_after": 0,
+          "lines_after": 0,
+          "write_log_ratio": 0.0,
+          "lines_per_write": 0.0,
+          "rule_id": 1
+        },
+        "scale_300000": {
+          "target_count": 300000,
+          "created": 300000,
+          "written": 300000,
+          "create_seconds": 453.9,
+          "write_seconds": 571.09,
+          "total_seconds": 1024.99,
+          "create_per_sec": 660.94,
+          "write_per_sec": 525.31,
+          "total_per_sec": 292.69,
+          "logs_after": 0,
+          "lines_after": 0,
+          "write_log_ratio": 0.0,
+          "lines_per_write": 0.0,
+          "rule_id": 1
+        }
+      },
+      "errors": []
+    },
+    "sync_full": {
+      "mode": "sync_full",
+      "scenarios": {
+        "scale_100000": {
+          "target_count": 100000,
+          "created": 100000,
+          "written": 100000,
+          "create_seconds": 152.15,
+          "write_seconds": 217.53,
+          "total_seconds": 369.68,
+          "create_per_sec": 657.23,
+          "write_per_sec": 459.72,
+          "total_per_sec": 270.51,
+          "logs_after": 200000,
+          "lines_after": 100000,
+          "write_log_ratio": 2.0,
+          "lines_per_write": 1.0,
+          "rule_id": 1
+        },
+        "scale_200000": {
+          "target_count": 200000,
+          "created": 200000,
+          "written": 200000,
+          "create_seconds": 307.49,
+          "write_seconds": 529.97,
+          "total_seconds": 837.46,
+          "create_per_sec": 650.43,
+          "write_per_sec": 377.38,
+          "total_per_sec": 238.82,
+          "logs_after": 400000,
+          "lines_after": 200000,
+          "write_log_ratio": 2.0,
+          "lines_per_write": 1.0,
+          "rule_id": 1
+        },
+        "scale_300000": {
+          "target_count": 300000,
+          "created": 300000,
+          "written": 300000,
+          "create_seconds": 488.84,
+          "write_seconds": 781.01,
+          "total_seconds": 1269.86,
+          "create_per_sec": 613.7,
+          "write_per_sec": 384.12,
+          "total_per_sec": 236.25,
+          "logs_after": 600000,
+          "lines_after": 300000,
+          "write_log_ratio": 2.0,
+          "lines_per_write": 1.0,
+          "rule_id": 1
+        }
+      },
+      "errors": []
+    }
+  },
+  "overhead": {
+    "scale_100000": {
+      "baseline_create_seconds": 152.2,
+      "baseline_write_seconds": 172.14,
+      "baseline_total_seconds": 324.34,
+      "sync_create_seconds": 152.15,
+      "sync_write_seconds": 217.53,
+      "sync_total_seconds": 369.68,
+      "create_overhead_pct": -0.03,
+      "write_overhead_pct": 26.37,
+      "total_overhead_pct": 13.98,
+      "sync_lines_after": 100000,
+      "sync_lines_per_write": 1.0
+    },
+    "scale_200000": {
+      "baseline_create_seconds": 285.69,
+      "baseline_write_seconds": 365.29,
+      "baseline_total_seconds": 650.98,
+      "sync_create_seconds": 307.49,
+      "sync_write_seconds": 529.97,
+      "sync_total_seconds": 837.46,
+      "create_overhead_pct": 7.63,
+      "write_overhead_pct": 45.08,
+      "total_overhead_pct": 28.65,
+      "sync_lines_after": 200000,
+      "sync_lines_per_write": 1.0
+    },
+    "scale_300000": {
+      "baseline_create_seconds": 453.9,
+      "baseline_write_seconds": 571.09,
+      "baseline_total_seconds": 1024.99,
+      "sync_create_seconds": 488.84,
+      "sync_write_seconds": 781.01,
+      "sync_total_seconds": 1269.86,
+      "create_overhead_pct": 7.7,
+      "write_overhead_pct": 36.76,
+      "total_overhead_pct": 23.89,
+      "sync_lines_after": 300000,
+      "sync_lines_per_write": 1.0
+    }
+  },
+  "generated_at": "2026-06-17T04:52:58.058983+00:00"
+}

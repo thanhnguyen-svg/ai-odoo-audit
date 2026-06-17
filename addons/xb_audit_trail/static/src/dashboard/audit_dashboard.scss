@@ -1,0 +1,42 @@
+.o_xb_audit_dashboard {
+    padding: 1rem 1.25rem 1.5rem;
+    background: var(--o-view-background-color, #f8f9fa);
+    min-height: 100%;
+
+    .o_xb_audit_kpi {
+        border: 0;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+
+        .card-body {
+            padding: 1rem 1.1rem;
+        }
+    }
+
+    .o_xb_audit_kpi__label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6c757d;
+        margin-bottom: 0.35rem;
+    }
+
+    .o_xb_audit_kpi__value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.1;
+        color: #212529;
+    }
+
+    .o_xb_audit_chart_wrap {
+        position: relative;
+        height: 280px;
+
+        &--donut {
+            height: 300px;
+        }
+    }
+
+    .card-header {
+        background: #fff;
+    }
+}

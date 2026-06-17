@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<title>XB Unified Audit — Blueprint &amp; Roadmap</title>
+<style>
+@page { margin: 18mm 16mm; }
+body { font-family:"Segoe UI",system-ui,sans-serif; color:#0f172a; line-height:1.5; font-size:10.5pt; max-width:900px; margin:0 auto; padding:1rem; }
+h1 { font-size:1.5rem; border-bottom:3px solid #0284c7; padding-bottom:.35rem; }
+h2 { font-size:1.1rem; color:#0284c7; margin:1.4rem 0 .5rem; border-bottom:1px solid #cbd5e1; padding-bottom:.2rem; }
+h3 { font-size:1rem; color:#6d28d9; margin:1rem 0 .4rem; }
+p,li { color:#475569; }
+table { width:100%; border-collapse:collapse; font-size:9.5pt; margin:.5rem 0; }
+th,td { border:1px solid #cbd5e1; padding:.4rem .5rem; text-align:left; vertical-align:top; }
+th { background:#1e293b; color:#fff; }
+tr:nth-child(even) td { background:#f8fafc; }
+.box { background:#ecfdf5; border-left:4px solid #047857; padding:.75rem 1rem; margin:.75rem 0; border-radius:0 6px 6px 0; }
+.warn { background:#fffbeb; border-color:#b45309; }
+code { background:#f1f5f9; padding:.1rem .25rem; border-radius:3px; font-size:9pt; }
+.phase { display:inline-block; font-size:8pt; background:#e0f2fe; color:#0369a1; padding:.1rem .4rem; border-radius:4px; margin-right:.3rem; }
+.task-id { font-family:monospace; color:#64748b; font-size:9pt; }
+ul { margin:.4rem 0 .4rem 1.2rem; }
+.meta { font-size:9pt; color:#64748b; margin-bottom:1rem; }
+</style>
+</head>
+<body>
+
+<h1>XB Unified Audit Trail</h1>
+<p class="meta">Blueprint · Roadmap · Task list · CC1 / XBoss · Odoo 17+ · 2026-06-16</p>
+
+<div class="box">
+<strong>Ý tưởng:</strong> Gộp ưu điểm benchmark + tính năng của
+<strong>InomERP</strong> (hiệu năng scale),
+<strong>OCA auditlog</strong> (nền tảng CRUD, HTTP session, autovacuum, test),
+<strong>TopBusiness</strong> (trace UI: view/print/export/import/archive)
+thành <strong>một module duy nhất</strong> <code>xb_audit_trail</code> — tránh cài song song, xung đột hook <code>base</code>, và license rối.
+</div>
+
+<h2>1. Tại sao nên gộp?</h2>
+<table>
+<tr><th>Vấn đề hiện tại</th><th>Giải pháp module thống nhất</th></tr>
+<tr><td>3 module hook cùng <code>base</code> — không thể chạy đồng thời</td><td>Một hook pipeline, một bộ model log</td></tr>
+<tr><td>Benchmark: Inom nhanh, OCA ổn, Top trace UI nhưng chậm</td><td>Fast path mặc định (Inom-style); UI trace bật theo rule (Top-style)</td></tr>
+<tr><td>OCA AGPL vs Inom/Top LGPL — khó redistribute lẫn nhau</td><td>Codebase CC1 LGPL-3; tham chiếu/thiết kế từ OCA (không copy nguyên khối AGPL)</td></tr>
+<tr><td>Admin phải học 3 UI rule khác nhau</td><td>Một menu Audit Trail, rule wizard thống nhất</td></tr>
+</table>
+
+<h2>2. Blueprint kiến trúc</h2>
+
+<h3>2.1 Module</h3>
+<ul>
+<li><strong>Tên:</strong> <code>xb_audit_trail</code> (repo CC1, ví dụ <code>cc1/odoo-addons/xb_audit_trail</code>)</li>
+<li><strong>Depends:</strong> <code>base</code>, <code>web</code>, <code>bus</code></li>
+<li><strong>License:</strong> LGPL-3</li>
+<li><strong>Target:</strong> Odoo 17.0 → port 19.0 theo CC1</li>
+</ul>
+
+<h3>2.2 Lớp kiến trúc</h3>
+<table>
+<tr><th>Lớp</th><th>Nguồn tham chiếu</th><th>Trách nhiệm</th></tr>
+<tr><td><strong>Core engine</strong></td><td>OCA auditlog</td><td>Rule subscribe/unsubscribe, patch CRUD trên model, <code>log_type</code> fast/full, HTTP session/request</td></tr>
+<tr><td><strong>Fast writer</strong></td><td>InomERP</td><td>Ghi log tối thiểu khi create (benchmark ~1200 rec/s); tùy chọn bỏ log line khi create-only</td></tr>
+<tr><td><strong>UI tracker</strong></td><td>TopBusiness</td><td>JS OWL: form view, print, export, import, archive — <em>opt-in per rule</em></td></tr>
+<tr><td><strong>Admin UX</strong></td><td>Inom + OCA</td><td>Dashboard OWL, rule form (model, fields, events), autovacuum config</td></tr>
+<tr><td><strong>Compliance</strong></td><td>OCA</td><td>RBAC groups, cron retention, IP/user metadata</td></tr>
+</table>
+
+<h3>2.3 Data model (đề xuất)</h3>
+<table>
+<tr><th>Model</th><th>Mô tả</th></tr>
+<tr><td><code>xb.audit.rule</code></td><td>Rule theo model: flags create/write/unlink/read + UI events + field_ids + state subscribed</td></tr>
+<tr><td><code>xb.audit.log</code></td><td>Header: model, res_id, method, user, session, IP, http_request_id</td></tr>
+<tr><td><code>xb.audit.log.line</code></td><td>Field-level old/new (chỉ khi write/full mode)</td></tr>
+<tr><td><code>xb.audit.http.session</code> / <code>.request</code></td><td>Giống OCA — correlate request ↔ log</td></tr>
+<tr><td><code>xb.audit.autovacuum</code></td><td>Cron config retention days</td></tr>
+</table>
+
+<h3>2.4 Luồng ghi log (pipeline)</h3>
+<pre style="background:#f8fafc;border:1px solid #e2e8f0;padding:.75rem;font-size:9pt;border-radius:6px;">
+CRUD / UI event
+  → Rule registry (subscribed rules for model)
+  → Filter: user excluded? read enabled? UI event matches?
+  → Writer mode:
+       FAST  → xb.audit.log only (create bulk)
+       FULL  → log + lines (write/unlink)
+  → Optional: queue for async (phase 2+ nếu cần)
+</pre>
+
+<h3>2.5 Nguyên tắc thiết kế</h3>
+<ul>
+<li><strong>Mặc đnh FAST</strong> trên model high-volume; FULL + field lines cho model nhạy cảm (account.move, hr…).</li>
+<li><strong>Read / view logging OFF</strong> mặc định — benchmark và ops CC1 đã chứng minh read gây phình DB.</li>
+<li><strong>UI tracking tách bus</strong> — không chặn transaction CRUD; ghi log view qua RPC riêng (Top pattern).</li>
+<li><strong>Không phụ thuộc Zehntech</strong> — email alert có thể phase 3 qua <code>mail</code> optional.</li>
+</ul>
+
+<h2>3. Roadmap (4 phase · ~10–12 tuần)</h2>
+
+<table>
+<tr><th>Phase</th><th>Thời gian</th><th>Mục tiêu</th><th>Exit criteria</th></tr>
+<tr><td><span class="phase">P0</span> Foundation</td><td>Tuần 1–3</td><td>Scaffold module, models, rule CRUD, subscribe, fast create hook</td><td>Cài được; rule res.partner; benchmark 100k ≥ 800 rec/s</td></tr>
+<tr><td><span class="phase">P1</span> OCA parity</td><td>Tuần 4–5</td><td>Write/unlink full lines, HTTP session/request, autovacuum cron, security</td><td>Unit tests; parity checklist OCA ≥ 90%</td></tr>
+<tr><td><span class="phase">P2</span> UI trace</td><td>Tuần 6–8</td><td>JS view/print/export/import/archive; opt-in rule flags</td><td>Manual QA + không regression fast path khi UI OFF</td></tr>
+<tr><td><span class="phase">P3</span> Admin &amp; scale</td><td>Tuần 9–10</td><td>Dashboard OWL, rule field picker, retention UI</td><td>Dashboard usable; docs admin</td></tr>
+<tr><td><span class="phase">P4</span> Hardening</td><td>Tuần 11–12</td><td>Benchmark 1M regression, migration guide, staging CC1</td><td>Report ≥ Inom @ 1M; deploy staging</td></tr>
+</table>
+
+<h2>4. Task list</h2>
+
+<h3>P0 — Foundation</h3>
+<table>
+<tr><th>ID</th><th>Task</th><th>Owner</th></tr>
+<tr><td class="task-id">XB-AUD-001</td><td>Tạo repo/module <code>xb_audit_trail</code>: manifest, security groups, menu skeleton</td><td>Backend</td></tr>
+<tr><td class="task-id">XB-AUD-002</td><td>Models <code>xb.audit.rule</code>, <code>xb.audit.log</code> (+ indexes: model, res_id, create_date)</td><td>Backend</td></tr>
+<tr><td class="task-id">XB-AUD-003</td><td>Rule subscribe/unsubscribe — patch/unpatch model methods (tham chiếu OCA)</td><td>Backend</td></tr>
+<tr><td class="task-id">XB-AUD-004</td><td>Fast writer: create → 1 log header, skip lines (Inom pattern)</td><td>Backend</td></tr>
+<tr><td class="task-id">XB-AUD-005</td><td>Rule form + tree views; demo rule res.partner</td><td>Backend</td></tr>
+<tr><td class="task-id">XB-AUD-006</td><td>Integrate audit-benchmark lab: DB <code>audit_xb</code>, script <code>--only xb</code></td><td>DevOps</td></tr>
+<tr><td class="task-id">XB-AUD-007</td><td>Benchmark 100k — target ≥ 800 rec/s vs Inom baseline</td><td>QA</td></tr>
+</table>
+
+<h3>P1 — OCA parity</h3>
+<table>
+<tr><th>ID</th><th>Task</th><th>Owner</th></tr>
+<tr><td class="task-id">XB-AUD-101</td><td>Write/unlink FULL mode + <code>xb.audit.log.line</code></td><td>Backend</td></tr>
+<tr><td class="task-id">XB-AUD-102</td><td>HTTP session + request models &amp; middleware hook</td><td>Backend</td></tr>
+<tr><td class="task-id">XB-AUD-103</td><td>Autovacuum cron + wizard retention</td><td>Backend</td></tr>
+<tr><td class="task-id">XB-AUD-104</td><td>ACL: Manager / User groups; record rules</td><td>Backend</td></tr>
+<tr><td class="task-id">XB-AUD-105</td><td>Unit tests: rule subscribe, create log, vacuum (≥15 tests)</td><td>Backend</td></tr>
+</table>
+
+<h3>P2 — UI trace (Top)</h3>
+<table>
+<tr><th>ID</th><th>Task</th><th>Owner</th></tr>
+<tr><td class="task-id">XB-AUD-201</td><td>Rule flags: track_view, track_print, track_export, track_import, track_archive</td><td>Backend</td></tr>
+<tr><td class="task-id">XB-AUD-202</td><td>OWL/JS patch form controller — RPC log view event</td><td>Frontend</td></tr>
+<tr><td class="task-id">XB-AUD-203</td><td>Report print + export/import hooks</td><td>Frontend</td></tr>
+<tr><td class="task-id">XB-AUD-204</td><td>Controller JSON routes + CSRF-safe</td><td>Backend</td></tr>
+<tr><td class="task-id">XB-AUD-205</td><td>Benchmark: verify fast path unchanged when UI flags OFF</td><td>QA</td></tr>
+</table>
+
+<h3>P3 — Admin UX (Inom)</h3>
+<table>
+<tr><th>ID</th><th>Task</th><th>Owner</th></tr>
+<tr><td class="task-id">XB-AUD-301</td><td>Dashboard OWL: stats logs/day, top models, top users</td><td>Frontend</td></tr>
+<tr><td class="task-id">XB-AUD-302</td><td>Rule field picker (Many2many fields per model)</td><td>Backend</td></tr>
+<tr><td class="task-id">XB-AUD-303</td><td>Log search views + filters (model, user, date, method)</td><td>Backend</td></tr>
+<tr><td class="task-id">XB-AUD-304</td><td>IP capture on log header</td><td>Backend</td></tr>
+</table>
+
+<h3>P4 — Hardening &amp; rollout</h3>
+<table>
+<tr><th>ID</th><th>Task</th><th>Owner</th></tr>
+<tr><td class="task-id">XB-AUD-401</td><td>Full benchmark 100k/500k/1M — so sánh report PDF</td><td>QA</td></tr>
+<tr><td class="task-id">XB-AUD-402</td><td>Migration doc: từ OCA/Inom/Top → xb (script mapping tables nếu cần)</td><td>Backend</td></tr>
+<tr><td class="task-id">XB-AUD-403</td><td>Staging CC1: rule sale.order + account.move, monitor p95</td><td>Ops</td></tr>
+<tr><td class="task-id">XB-AUD-404</td><td>README + admin guide (tiếng Việt)</td><td>Docs</td></tr>
+<tr><td class="task-id">XB-AUD-405</td><td>PR review checklist + CI lint/test gate</td><td>Platform</td></tr>
+</table>
+
+<h2>5. Rủi ro &amp; giảm thiểu</h2>
+<div class="box warn">
+<ul>
+<li><strong>License OCA AGPL:</strong> không merge code AGPL trực tiếp — implement lại API tương đương, ghi credit trong NOTICE.</li>
+<li><strong>Hook conflict:</strong> module phải <code>uninstall</code> được sạch; test cài/gỡ trên DB sạch.</li>
+<li><strong>UI trace làm chậm:</strong> mặc định OFF; benchmark gate mỗi phase.</li>
+<li><strong>Top JS trên Odoo 19:</strong> abstract service layer (<code>useService('rpc')</code>) — port sớm trên 17.</li>
+</ul>
+</div>
+
+<h2>6. KPI thành công</h2>
+<table>
+<tr><th>Metric</th><th>Target</th></tr>
+<tr><td>Create throughput @ 1M (res.partner, fast mode)</td><td>≥ 1 000 rec/s (≥ Inom benchmark)</td></tr>
+<tr><td>Write overhead vs no-audit</td><td>&lt; 2× trên batch 1k</td></tr>
+<tr><td>Unit test coverage core</td><td>≥ 70% models/rule</td></tr>
+<tr><td>Feature matrix</td><td>OCA core + Inom dashboard + Top UI (opt-in)</td></tr>
+</table>
+
+<p style="margin-top:2rem;font-size:9pt;color:#64748b">XBoss CC1 · xb_audit_trail blueprint · Generated 2026-06-16</p>
+</body>
+</html>

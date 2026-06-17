@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xb_audit_trail.RecordTimeline">
+        <t t-if="!state.loading and state.tracked">
+            <div class="o_xb_audit_timeline border-top mt-3 pt-3 px-3 pb-3">
+                <h5 class="mb-2">Audit timeline</h5>
+                <t t-if="!state.data or !state.data.entries.length">
+                    <p class="text-muted mb-0">No audit events for this record.</p>
+                </t>
+                <t t-else="">
+                    <table class="table table-sm table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>When</th>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="state.data.entries" t-as="e" t-key="e.log_id">
+                                <tr>
+                                    <td><t t-esc="e.timestamp"/></td>
+                                    <td><t t-esc="e.user"/></td>
+                                    <td><t t-esc="e.method"/></td>
+                                    <td>
+                                        <t t-if="e.changes.length">
+                                            <t t-foreach="e.changes" t-as="c" t-key="c_index">
+                                                <div><t t-esc="c.field"/>: <t t-esc="c.old"/> → <t t-esc="c.new"/></div>
+                                            </t>
+                                        </t>
+                                        <t t-else="">—</t>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </t>
+            </div>
+        </t>
+    </t>
+
+    <t t-inherit="web.FormView" t-inherit-mode="extension">
+        <xpath expr="//t[@t-component='props.Renderer'][@archInfo='archInfo']" position="after">
+            <XbAuditTimelinePanel
+                t-if="model.root.resId and !model.root.resModel.startsWith('xb.audit.')"
+                model="model.root.resModel"
+                resId="model.root.resId"/>
+        </xpath>
+    </t>
+</templates>

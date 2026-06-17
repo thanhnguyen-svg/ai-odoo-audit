@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_xb_audit_ai_root"
+              name="Audit Intelligence"
+              parent="xb_audit_trail.menu_xb_audit_root"
+              sequence="3"/>
+
+    <menuitem id="menu_xb_audit_intelligence"
+              name="Intelligence Dashboard"
+              parent="menu_xb_audit_ai_root"
+              action="action_audit_intelligence"
+              sequence="5"/>
+
+    <menuitem id="menu_xb_audit_ai_chat"
+              name="Audit AI Chat"
+              parent="menu_xb_audit_ai_root"
+              action="action_audit_ai_chat"
+              sequence="10"/>
+</odoo>

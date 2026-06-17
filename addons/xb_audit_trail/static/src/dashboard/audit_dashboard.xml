@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xb_audit_trail.Dashboard">
+        <div class="o_xb_audit_dashboard o_action">
+            <div class="o_xb_audit_dashboard__header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="mb-1">Audit Analytics</h2>
+                    <p class="text-muted mb-0">Phân tích volume, phương thức, model và giờ cao điểm</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <select class="form-select form-select-sm w-auto" t-on-change="onPeriodChange">
+                        <t t-foreach="periods" t-as="p" t-key="p.value">
+                            <option t-att-value="p.value" t-att-selected="p.value === state.period ? 'selected' : None">
+                                <t t-esc="p.label"/>
+                            </option>
+                        </t>
+                    </select>
+                    <button class="btn btn-outline-secondary btn-sm" t-on-click="openLogs">Xem logs</button>
+                    <button class="btn btn-primary btn-sm" t-att-disabled="state.seeding" t-on-click="seedDemo">
+                        <t t-if="state.seeding">Đang tạo…</t>
+                        <t t-else="">Tạo demo data</t>
+                    </button>
+                </div>
+            </div>
+
+            <t t-if="state.loading">
+                <div class="text-center p-5 text-muted">Đang tải dữ liệu…</div>
+            </t>
+            <t t-else="">
+                <div class="row g-3 mb-3">
+                    <div class="col-6 col-lg-3">
+                        <div class="o_xb_audit_kpi card h-100">
+                            <div class="card-body">
+                                <div class="o_xb_audit_kpi__label">Hôm nay</div>
+                                <div class="o_xb_audit_kpi__value" t-esc="formatNumber(kpis.today)"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="o_xb_audit_kpi card h-100">
+                            <div class="card-body">
+                                <div class="o_xb_audit_kpi__label">Trong kỳ</div>
+                                <div class="o_xb_audit_kpi__value" t-esc="formatNumber(kpis.period)"/>
+                                <div t-att-class="'small ' + changeClass(kpis.change_pct)" t-esc="changeLabel(kpis.change_pct)"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="o_xb_audit_kpi card h-100">
+                            <div class="card-body">
+                                <div class="o_xb_audit_kpi__label">Tổng log</div>
+                                <div class="o_xb_audit_kpi__value" t-esc="formatNumber(kpis.total)"/>
+                                <div class="small text-muted">Field lines: <t t-esc="formatNumber(kpis.lines)"/></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="o_xb_audit_kpi card h-100">
+                            <div class="card-body">
+                                <div class="o_xb_audit_kpi__label">Rules / Users</div>
+                                <div class="o_xb_audit_kpi__value">
+                                    <t t-esc="kpis.active_rules"/> / <t t-esc="kpis.unique_users"/>
+                                </div>
+                                <div class="small text-muted"><t t-esc="kpis.models_tracked"/> models tracked</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <t t-if="state.data.outbox">
+                    <div class="alert alert-info py-2 mb-3">
+                        Outbox: pending <strong t-esc="state.data.outbox.pending"/>
+                        · done <strong t-esc="state.data.outbox.done"/>
+                        · dead <strong t-esc="state.data.outbox.dead"/>
+                    </div>
+                </t>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-lg-8">
+                        <div class="card h-100">
+                            <div class="card-header fw-semibold">Xu hướng theo ngày</div>
+                            <div class="card-body o_xb_audit_chart_wrap">
+                                <canvas t-ref="trendChart"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="card h-100">
+                            <div class="card-header fw-semibold">Theo phương thức</div>
+                            <div class="card-body o_xb_audit_chart_wrap o_xb_audit_chart_wrap--donut">
+                                <canvas t-ref="methodChart"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-lg-6">
+                        <div class="card h-100">
+                            <div class="card-header fw-semibold">Top models</div>
+                            <div class="card-body o_xb_audit_chart_wrap">
+                                <canvas t-ref="modelsChart"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card h-100">
+                            <div class="card-header fw-semibold">Giờ cao điểm (kỳ đã chọn)</div>
+                            <div class="card-body o_xb_audit_chart_wrap">
+                                <canvas t-ref="hoursChart"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-lg-5">
+                        <div class="card h-100">
+                            <div class="card-header fw-semibold">Top users</div>
+                            <div class="card-body p-0">
+                                <table class="table table-sm table-striped mb-0">
+                                    <thead><tr><th>User</th><th class="text-end">Events</th></tr></thead>
+                                    <tbody>
+                                        <t t-foreach="state.data.top_users" t-as="u" t-key="u.id">
+                                            <tr>
+                                                <td t-esc="u.name"/>
+                                                <td class="text-end fw-semibold" t-esc="formatNumber(u.count)"/>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="card h-100">
+                            <div class="card-header fw-semibold">Hoạt động gần đây</div>
+                            <div class="card-body p-0">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Thời gian</th>
+                                            <th>Method</th>
+                                            <th>Model</th>
+                                            <th>Record</th>
+                                            <th>User</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.data.recent" t-as="r" t-key="r.id">
+                                            <tr>
+                                                <td class="text-nowrap small" t-esc="r.timestamp"/>
+                                                <td><span class="badge text-bg-secondary" t-esc="r.method_label"/></td>
+                                                <td class="small" t-esc="r.model_name"/>
+                                                <td class="small text-truncate" style="max-width: 180px" t-esc="r.res_name"/>
+                                                <td class="small" t-esc="r.user"/>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>
